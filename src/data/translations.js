@@ -98,6 +98,7 @@ export const translations = {
       title: 'AI Studio',
       subtitle: 'AI videos and creative experiments',
       noPosts: 'No posts yet.',
+      feedNotConnected: 'Feed not connected yet.',
       embedTitle: 'Instagram post',
       openPost: 'Open on Instagram'
     },
@@ -238,6 +239,7 @@ export const translations = {
       title: 'AI Studio',
       subtitle: 'ИИ-видео и креативные эксперименты',
       noPosts: 'Публикаций пока нет.',
+      feedNotConnected: 'Лента ещё не подключена.',
       embedTitle: 'Публикация Instagram',
       openPost: 'Открыть в Instagram'
     },

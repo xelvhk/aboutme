@@ -1,0 +1,79 @@
+name: Sync Instagram and publish AI Studio
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to GitHub Pages after verification
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-studio-pages
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: instagram-sync
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: node --test scripts/sync-instagram-posts.test.js
+      - name: Fetch Instagram post links
+        run: node scripts/sync-instagram-posts.js
+        env:
+          INSTAGRAM_TOKEN_JAGNAWILGA: ${{ secrets.INSTAGRAM_TOKEN_JAGNAWILGA }}
+          INSTAGRAM_TOKEN__XELVHK_: ${{ secrets.INSTAGRAM_TOKEN__XELVHK_ }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: instagram-post-links
+          path: src/data/aiStudioInstagram.json
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --watchAll=false --runInBand
+      - uses: actions/download-artifact@v4
+        with:
+          name: instagram-post-links
+          path: src/data
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build
+
+  deploy:
+    if: github.event_name == 'schedule' || inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

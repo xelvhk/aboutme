@@ -10,10 +10,14 @@ const sampleBlogPosts = [];
 const STORAGE_KEYS = {
     projects: 'cms.projects.v4',
     posts: 'cms.posts',
-    githubCache: 'cms.github.projects.cache.v8'
+    githubCache: 'cms.github.projects.cache.v9'
 };
 
 const GITHUB_USER = process.env.REACT_APP_GITHUB_USER || 'xelvhk';
+const GITHUB_API = 'https://api.github.com';
+const GITHUB_HEADERS = { Accept: 'application/vnd.github+json' };
+const GITHUB_PAGE_SIZE = 100;
+const RECENT_PROJECT_LIMIT = 12;
 const GITHUB_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const PROJECT_DESCRIPTION_RU = {
     vasya_ai: 'Локальный AI-ассистент для desktop-задач: голосовые команды, автоматизация и развитие агентных сценариев.',
@@ -47,12 +51,12 @@ const PROJECT_DESCRIPTION_RU = {
     'php-tests': 'Учебный репозиторий для практики тестирования и качества PHP-кода.',
     'http-queries': 'Учебный проект по HTTP-протоколу и сетевым запросам.',
 };
-const PINNED_REPOS = new Set([
+const PINNED_REPOS = [
     "vasya_ai",
     "college_auto_schedule",
     "career-radar",
     "aboutme",
-]);
+];
 const PROJECT_PREVIEW_FILES = {
     'ai-predictor': 'ai_predictor.svg',
     fashion_store_with_react: 'fashion_store_with_React.svg',
@@ -156,22 +160,7 @@ function getRussianDescription(repo) {
     return parts.join(' ');
 }
 
-function buildProjectCase(repo) {
-    const repoName = repo?.name || "project";
-    const language = repo?.language || "stack";
-    const description = repo?.description || "Repository implementation details";
-
-    return {
-        problem_en: `Need to implement "${repoName}" with clear structure and practical delivery value.`,
-        solution_en: `Implemented using ${language} with repository-first workflow, modular code updates, and iterative improvements.`,
-        result_en: `Published and documented project with working codebase: ${description}.`,
-        problem_ru: `Нужно реализовать "${repoName}" с понятной структурой и практической ценностью результата.`,
-        solution_ru: `Реализация выполнена на ${language} с репозиторий-ориентированным подходом, модульными изменениями и итеративными улучшениями.`,
-        result_ru: `Получен опубликованный и документированный проект с рабочей кодовой базой: ${description}.`,
-    };
-}
-
-function formatGithubRepo(repo) {
+function formatGithubRepo(repo, pinned) {
     const skills = [];
     const repoTopics = Array.isArray(repo.topics)
         ? repo.topics.filter(Boolean).map((topic) => String(topic).trim().toLowerCase())
@@ -186,8 +175,6 @@ function formatGithubRepo(repo) {
         topics.slice(0, 3).forEach((topic) => skills.push(topic));
     }
 
-    const projectCase = buildProjectCase(repo);
-
     return {
         id: `gh-${repo.id}`,
         title: repo.name || '',
@@ -201,10 +188,26 @@ function formatGithubRepo(repo) {
         gitHubLink: repo.html_url || '',
         liveLink: repo.homepage || '',
         img: getProjectPreviewUrl(repo.name),
-        pinned: PINNED_REPOS.has(String(repo.name || "").toLowerCase()),
-        ...projectCase,
+        pinned,
         type: 'site',
     };
+}
+
+function isGithubProject(project) {
+    return String(project.id || '').startsWith('gh-');
+}
+
+function getOfflineProjects(projects) {
+    const rank = (project) => {
+        const index = isGithubProject(project) ? PINNED_REPOS.indexOf(getProjectKey(project)) : -1;
+        return index === -1 ? PINNED_REPOS.length : index;
+    };
+
+    return projects.map((project) => {
+        if (!isGithubProject(project)) return project;
+        // Older GitHub snapshots contain generated case text. Manual cases are kept intact.
+        return Object.fromEntries(Object.entries(project).filter(([field]) => !/^(problem|solution|result)_(en|ru)$/.test(field)));
+    }).sort((a, b) => rank(a) - rank(b));
 }
 
 function shouldIncludeGithubRepo(repo) {
@@ -217,11 +220,18 @@ function mergeWithManualProjects(githubProjects) {
     const existing = readFromStorage(STORAGE_KEYS.projects, []);
     const githubKeys = new Set(githubProjects.map(getProjectKey).filter(Boolean));
     const manualProjects = existing.filter((project) => {
-        if (String(project.id || '').startsWith('gh-')) return false;
+        if (isGithubProject(project)) return false;
         const key = getProjectKey(project);
         return !key || !githubKeys.has(key);
     });
     return [...githubProjects, ...manualProjects];
+}
+
+async function fetchGithubRepo(name) {
+    const response = await fetch(`${GITHUB_API}/repos/${GITHUB_USER}/${name}`, { headers: GITHUB_HEADERS });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
+    return response.json();
 }
 
 async function loadGithubProjects() {
@@ -234,22 +244,30 @@ async function loadGithubProjects() {
     }
 
     const response = await fetch(
-        `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`,
-        { headers: { Accept: 'application/vnd.github+json' } }
+        `${GITHUB_API}/users/${GITHUB_USER}/repos?per_page=${GITHUB_PAGE_SIZE}&sort=pushed`,
+        { headers: GITHUB_HEADERS }
     );
 
     if (!response.ok) {
         throw new Error(`GitHub API error: ${response.status}`);
     }
 
-    const repos = await response.json();
-    const projects = Array.isArray(repos)
-        ? repos
-            .filter(shouldIncludeGithubRepo)
-            .sort((a, b) => new Date(b.pushed_at || b.updated_at) - new Date(a.pushed_at || a.updated_at))
-            .slice(0, 12)
-            .map(formatGithubRepo)
-        : [];
+    const firstPage = await response.json();
+    if (!Array.isArray(firstPage)) throw new Error('Expected a list of GitHub repositories');
+
+    const repos = firstPage.filter(shouldIncludeGithubRepo);
+    const reposByName = new Map(repos.map((repo) => [normalizeRepoName(repo.name), repo]));
+    const pinnedRepos = await Promise.all(PINNED_REPOS.map((name) => {
+        return reposByName.get(name) || (firstPage.length === GITHUB_PAGE_SIZE ? fetchGithubRepo(name) : null);
+    }));
+    const recentRepos = repos
+        .filter((repo) => !PINNED_REPOS.includes(normalizeRepoName(repo.name)))
+        .sort((a, b) => new Date(b.pushed_at || b.updated_at || 0) - new Date(a.pushed_at || a.updated_at || 0))
+        .slice(0, RECENT_PROJECT_LIMIT);
+    const projects = [
+        ...pinnedRepos.filter(shouldIncludeGithubRepo).map((repo) => formatGithubRepo(repo, true)),
+        ...recentRepos.map((repo) => formatGithubRepo(repo, false)),
+    ];
 
     writeToStorage(STORAGE_KEYS.githubCache, {
         updatedAt: Date.now(),
@@ -287,7 +305,7 @@ export const cms = {
             writeToStorage(STORAGE_KEYS.projects, mergedProjects);
             return mergedProjects;
         } catch (error) {
-            return fallbackProjects;
+            return getOfflineProjects(fallbackProjects);
         }
     },
     addProject(project) {

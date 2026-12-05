@@ -1,10 +1,25 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Container, Row, Col, Card, Badge } from 'react-bootstrap';
 import { cms } from '../data/cms';
 import { useTranslation } from '../data/translations';
 import '../styles/projects.css';
+
+const projectCategories = [
+	{ key: 'all', label: 'projects.filterAll' },
+	{ key: 'ai', label: 'projects.categoryAi', tags: ['ai', 'ai-assistant', 'llm', 'ml', 'machine-learning', 'machine learning'] },
+	{ key: 'backend', label: 'projects.categoryBackend', tags: ['backend', 'fastapi', 'api', 'api-integration', 'python', 'server'] },
+	{ key: 'frontend', label: 'projects.categoryFrontend', tags: ['frontend', 'react', 'next.js', 'angular', 'javascript', 'vanilla-js', 'html', 'css', 'ui'] },
+	{ key: 'automation', label: 'projects.categoryAutomation', tags: ['automation', 'workflow', 'bot', 'agent', 'telegram-bot', 'telegrambot'] },
+	{ key: 'telegram', label: 'projects.categoryTelegram', tags: ['telegram', 'telegram-bot', 'telegrambot', 'aiogram', 'tg'] },
+];
+
+const getProjectTopics = ({ topics, skills }) => {
+	const legacyTopics = typeof skills === 'string' ? skills.split(',') : [];
+	const tags = Array.isArray(topics) && topics.length ? topics : legacyTopics;
+	return tags.map((tag) => String(tag).trim().toLowerCase()).filter(Boolean);
+};
 
 const ProjectPreview = ({ src, alt, placeholder }) => {
 	const [failed, setFailed] = useState(false);
@@ -59,21 +74,6 @@ const Projects = () => {
 		};
 	}, [projects]);
 
-	const getProjectTopics = (project) => {
-		if (Array.isArray(project?.topics) && project.topics.length > 0) {
-			return project.topics.map((topic) => String(topic).trim().toLowerCase()).filter(Boolean);
-		}
-
-		if (typeof project?.skills === 'string' && project.skills.trim()) {
-			return project.skills
-				.split(',')
-				.map((skill) => skill.trim().toLowerCase())
-				.filter(Boolean);
-		}
-
-		return [];
-	};
-
 	const topicOptions = useMemo(() => {
 		const topics = new Set();
 		(grouped.sites || []).forEach((project) => {
@@ -82,50 +82,14 @@ const Projects = () => {
 		return Array.from(topics).sort((a, b) => a.localeCompare(b));
 	}, [grouped.sites]);
 
-	const categoryOptions = [
-		{ key: 'all', label: t('projects.filterAll') },
-		{ key: 'ai', label: t('projects.categoryAi') },
-		{ key: 'backend', label: t('projects.categoryBackend') },
-		{ key: 'frontend', label: t('projects.categoryFrontend') },
-		{ key: 'automation', label: t('projects.categoryAutomation') },
-		{ key: 'telegram', label: t('projects.categoryTelegram') },
-	];
-
-	const matchesCategory = useCallback((project, category) => {
-		if (category === 'all') return true;
-		const topics = getProjectTopics(project);
-		const haystack = [
-			...topics,
-			String(project?.title || '').toLowerCase(),
-			String(project?.description || '').toLowerCase(),
-			String(project?.description_en || '').toLowerCase(),
-			String(project?.description_ru || '').toLowerCase(),
-			String(project?.skills || '').toLowerCase(),
-		].join(' ');
-
-		const checks = {
-			ai: ['ai', 'llm', 'assistant', 'ml', 'machine learning'],
-			backend: ['backend', 'fastapi', 'api', 'python', 'server'],
-			frontend: ['frontend', 'react', 'javascript', 'html', 'css', 'ui'],
-			automation: ['automation', 'workflow', 'bot', 'agent'],
-			telegram: ['telegram', 'aiogram', 'tg'],
-		};
-
-		return (checks[category] || []).some((token) => haystack.includes(token));
-	}, []);
-
 	const filteredSites = useMemo(() => {
-		let items = grouped.sites || [];
-		if (activeCategory !== 'all') {
-			items = items.filter((project) => matchesCategory(project, activeCategory));
-		}
-		if (activeTopic === 'all') {
-			return items;
-		}
-		return items.filter((project) =>
-			getProjectTopics(project).includes(activeTopic)
-		);
-	}, [activeTopic, activeCategory, grouped.sites, matchesCategory]);
+		const categoryTags = projectCategories.find(({ key }) => key === activeCategory).tags;
+		return grouped.sites.filter((project) => {
+			const topics = getProjectTopics(project);
+			return (!categoryTags || categoryTags.some((tag) => topics.includes(tag)))
+				&& (activeTopic === 'all' || topics.includes(activeTopic));
+		});
+	}, [activeTopic, activeCategory, grouped.sites]);
 
 	const pinnedSites = useMemo(() => filteredSites.filter((p) => Boolean(p.pinned)), [filteredSites]);
 	const regularSites = useMemo(() => filteredSites.filter((p) => !p.pinned), [filteredSites]);
@@ -243,8 +207,8 @@ const Projects = () => {
 										<>
 											<h4 className="projects-section-title">{t('projects.pinnedTitle')}</h4>
 											<Row className="blog-grid align-items-stretch">
-												{pinnedSites.slice(0, 6).map((p, idx) => (
-													<Col xs={12} md={6} lg={4} key={`pinned-${idx}`}>
+												{pinnedSites.map((p) => (
+													<Col xs={12} md={6} lg={4} key={p.id}>
 														<Card className="project-card projects-card h-100 is-pinned">
 															<div className="project-card-preview">
 																{renderPreview(p)}
@@ -267,14 +231,14 @@ const Projects = () => {
 									<div className="projects-filter-block">
 										<span className="projects-filter-label">{t('projects.categoryLabel')}</span>
 										<div className="projects-filter-chips">
-											{categoryOptions.map((cat) => (
+												{projectCategories.map((cat) => (
 												<button
 													type="button"
 													key={cat.key}
 													className={`projects-filter-chip ${activeCategory === cat.key ? 'is-active' : ''}`}
 													onClick={() => setActiveCategory(cat.key)}
 												>
-													{cat.label}
+														{t(cat.label)}
 												</button>
 											))}
 										</div>
@@ -304,8 +268,8 @@ const Projects = () => {
 									</div>
 
 									<Row className="blog-grid align-items-stretch">
-										{regularSites.map((p, idx) => (
-											<Col xs={12} md={6} lg={4} key={`site-${idx}`}>
+											{regularSites.map((p) => (
+												<Col xs={12} md={6} lg={4} key={p.id}>
 													<Card className="project-card projects-card h-100">
 													<div className="project-card-preview">
 														{renderPreview(p)}

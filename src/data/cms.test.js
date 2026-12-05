@@ -1,6 +1,5 @@
 const STORAGE_KEYS = {
   projects: 'cms.projects.v4',
-  githubCache: 'cms.github.projects.cache.v8',
 };
 
 describe('cms.getProjects integration', () => {
@@ -157,6 +156,77 @@ describe('cms.getProjects integration', () => {
       'college_auto_schedule',
       'career-radar',
       'aboutme',
+    ]);
+  });
+
+  test('keeps flagships in curated order ahead of twelve newer regular projects', async () => {
+    const recent = Array.from({ length: 14 }, (_, index) => ({
+      id: index + 1,
+      name: `recent-${index}`,
+      pushed_at: new Date(Date.UTC(2026, 10, 20 - index)).toISOString(),
+    }));
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        ...recent,
+        { id: 101, name: 'aboutme', pushed_at: '2026-04-02' },
+        { id: 102, name: 'vasya_ai', pushed_at: '2026-04-01' },
+      ],
+    });
+
+    const { cms } = require('./cms');
+    const result = await cms.getProjects();
+    const github = result.filter(({ id }) => id.startsWith('gh-'));
+
+    expect(github.map(({ title }) => title)).toEqual([
+      'vasya_ai', 'aboutme', ...recent.slice(0, 12).map(({ name }) => name),
+    ]);
+    expect(github.filter(({ pinned }) => pinned)).toHaveLength(2);
+  });
+
+  test('loads flagships missing from a full first page by repository name', async () => {
+    const firstPage = [
+      { id: 101, name: 'vasya_ai' },
+      { id: 102, name: 'college_auto_schedule' },
+      ...Array.from({ length: 98 }, (_, index) => ({ id: index + 1, name: `recent-${index}` })),
+    ];
+    global.fetch
+      .mockResolvedValueOnce({ ok: true, json: async () => firstPage })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 103, name: 'career-radar' }) })
+      .mockResolvedValueOnce({ ok: false, status: 404 });
+
+    const { cms } = require('./cms');
+    const result = await cms.getProjects();
+
+    expect(global.fetch).toHaveBeenNthCalledWith(2, 'https://api.github.com/repos/xelvhk/career-radar', expect.anything());
+    expect(result.filter(({ pinned }) => pinned).map(({ title }) => title)).toEqual([
+      'vasya_ai', 'college_auto_schedule', 'career-radar',
+    ]);
+  });
+
+  test('keeps authored cases and drops synthetic case fields from GitHub records', async () => {
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ id: 90, name: 'some-repo', language: 'JavaScript' }],
+    });
+    const { cms } = require('./cms');
+    const result = await cms.getProjects();
+
+    expect(result.find(({ id }) => id === 'gh-90')).not.toHaveProperty('problem_en');
+    expect(result.find(({ title }) => title === 'Onboardica')).toHaveProperty('problem_en');
+  });
+
+  test('keeps manual case text but drops old synthetic case text from the offline snapshot', async () => {
+    localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify([
+      { id: 'gh-90', title: 'some-repo', problem_en: 'Template', result_ru: 'Шаблон' },
+      { id: 'project-local', title: 'Manual case', problem_en: 'Written by hand' },
+    ]));
+    global.fetch.mockRejectedValueOnce(new Error('offline'));
+    const { cms } = require('./cms');
+
+    expect(await cms.getProjects()).toEqual([
+      { id: 'gh-90', title: 'some-repo' },
+      { id: 'project-local', title: 'Manual case', problem_en: 'Written by hand' },
     ]);
   });
 

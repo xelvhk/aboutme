@@ -21,6 +21,16 @@ Next focus:
 - Add a short demo/GIF for the Home -> Projects -> Blog -> AI Studio flow.
 - Continue performance work only where measurements show a real bottleneck.
 
+Portfolio signal note, 2026-08-11:
+
+- Add a short case-study thread that connects Teacher AI Studio, Private AI Server, and
+  local model certification.
+- Frame the work as self-hosted AI infrastructure plus EdTech adaptive learning, not as
+  "we plugged in a new model".
+- Highlight `gpt-oss-20b/120b` as certified candidates once benchmark evidence exists.
+- Mention Muse Glimmer 30B only as a monitored multimodal candidate until official release
+  artifacts are verified.
+
 ## Phase 0: Baseline and Stability (by April 24, 2026)
 - Verify production build at `https://xelvhk.github.io/aboutme/`
 - Add/update local run and deploy docs in `README.md`

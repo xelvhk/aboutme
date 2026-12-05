@@ -295,6 +295,7 @@ export const LanguageProvider = ({ children }) => {
   });
 
   useEffect(() => {
+    document.documentElement.lang = language;
     localStorage.setItem('portfolio-language', language);
   }, [language]);
 

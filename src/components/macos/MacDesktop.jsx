@@ -5,6 +5,7 @@ import { useTranslation } from "../../data/translations";
 const apps = [
   { labelKey: "nav.projects", to: "/projects", emoji: "🧩" },
   { labelKey: "nav.aiStudio", to: "/ai-studio", emoji: "🎬" },
+  { labelKey: "nav.workshop", to: "/workshop", emoji: "🛠️" },
   { labelKey: "nav.blog", to: "/blog", emoji: "📝" },
 ];
 

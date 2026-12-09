@@ -5,7 +5,7 @@ import "./styles/macos.css";
 import {HashRouter as Router, Routes, Route} from "react-router-dom";
 import MacDesktop from "./components/macos/MacDesktop";
 import MacWindow from "./components/macos/MacWindow";
-import { LanguageProvider } from "./data/translations";
+import { LanguageProvider, useTranslation } from "./data/translations";
 
 import ScrollToTop from "./utils/scrollToTop"
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -15,6 +15,7 @@ const Projects = lazy(() => import("./pages/projects"));
 const Project = lazy(() => import("./pages/project"));
 const Blog = lazy(() => import("./components/blog/blog"));
 const AiStudio = lazy(() => import("./pages/aiStudio"));
+const Workshop = lazy(() => import("./pages/workshop"));
 const OnboardicaCaseStudy = lazy(() => import("./pages/onboardicaCaseStudy"));
 const AdminPanel = lazy(() => import("./components/admin/AdminPanel"));
 
@@ -30,6 +31,11 @@ const withWindowSuspense = (children) => (
 		{children}
 	</Suspense>
 );
+
+function WorkshopWindow() {
+	const { t } = useTranslation();
+	return <MacWindow title={t("nav.workshop")}>{withWindowSuspense(<Workshop />)}</MacWindow>;
+}
 
 function App() {
 	const [macBootDone, setMacBootDone] = useState(false);
@@ -114,6 +120,7 @@ function App() {
 								<Route path="/" element={<MacDesktop />} />
 								<Route path="/projects" element={<MacWindow title="Projects">{withWindowSuspense(<Projects />)}</MacWindow>} />
 								<Route path="/ai-studio" element={<MacWindow title="AI Studio">{withWindowSuspense(<AiStudio />)}</MacWindow>} />
+								<Route path="/workshop/:slug?" element={<WorkshopWindow />} />
 								<Route path="/project/:id" element={<MacWindow title="Project">{withWindowSuspense(<Project />)}</MacWindow>} />
 								<Route path="/case-studies/onboardica" element={<MacWindow title="Onboardica">{withWindowSuspense(<OnboardicaCaseStudy />)}</MacWindow>} />
 								<Route path="/blog" element={<MacWindow title="Blog">{withWindowSuspense(<Blog />)}</MacWindow>} />

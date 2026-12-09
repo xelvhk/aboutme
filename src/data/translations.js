@@ -14,8 +14,22 @@ export const translations = {
       home: 'Home',
       projects: 'Projects',
       aiStudio: 'AI Studio',
+      workshop: 'Workshop',
       blog: 'Blog',
       admin: 'Admin'
+    },
+    workshop: {
+      subtitle: 'Plays, art and film',
+      empty: 'No works published yet.',
+      missing: 'Work unavailable',
+      back: 'All works',
+      play: 'Play',
+      art: 'Art',
+      video: 'Video',
+      text: 'Text',
+      readPdf: 'Read PDF',
+      downloadPdf: 'Download PDF',
+      openVideo: 'Open video',
     },
     
     // Home page
@@ -155,8 +169,22 @@ export const translations = {
       home: 'Главная',
       projects: 'Проекты',
       aiStudio: 'AI Studio',
+      workshop: 'Мастерская',
       blog: 'Блог',
       admin: 'Админ'
+    },
+    workshop: {
+      subtitle: 'Пьесы, арт и кино',
+      empty: 'Публикаций пока нет.',
+      missing: 'Работа недоступна',
+      back: 'Все работы',
+      play: 'Пьеса',
+      art: 'Арт',
+      video: 'Видео',
+      text: 'Текст',
+      readPdf: 'Открыть PDF',
+      downloadPdf: 'Скачать PDF',
+      openVideo: 'Открыть видео',
     },
     
     // Home page

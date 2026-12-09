@@ -7,6 +7,9 @@ on:
         description: Publish to GitHub Pages after verification
         type: boolean
         default: false
+      instagram_snapshot_run:
+        description: Optional previous run ID with an instagram-post-links artifact
+        type: string
   schedule:
     - cron: '23 */6 * * *'
 
@@ -22,6 +25,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: instagram-sync
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -31,10 +37,22 @@ jobs:
           node-version: 24
       - run: node --test scripts/sync-instagram-posts.test.js
       - name: Fetch Instagram post links
+        if: inputs.instagram_snapshot_run == ''
         run: node scripts/sync-instagram-posts.js
         env:
           INSTAGRAM_TOKEN_JAGNAWILGA: ${{ secrets.INSTAGRAM_TOKEN_JAGNAWILGA }}
           INSTAGRAM_TOKEN__XELVHK_: ${{ secrets.INSTAGRAM_TOKEN__XELVHK_ }}
+      - name: Download a previous Instagram snapshot
+        if: inputs.instagram_snapshot_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: instagram-post-links
+          path: ${{ runner.temp }}/instagram-snapshot
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.instagram_snapshot_run }}
+      - name: Use the selected Instagram snapshot
+        if: inputs.instagram_snapshot_run != ''
+        run: cp "$RUNNER_TEMP/instagram-snapshot/aiStudioInstagram.json" src/data/aiStudioInstagram.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: instagram-post-links

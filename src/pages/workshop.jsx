@@ -13,14 +13,16 @@ function localized(values, language) {
 function WorkCard({ work, featured, language, t }) {
   const title = localized(work.title, language);
   const description = localized(work.description, language);
+  const isPoster = work.type === 'poster';
+  const Heading = isPoster ? 'h3' : 'h2';
 
   return (
     <li>
       <Link to={`/workshop/${work.slug}`} className="workshop-card">
         {work.cover && <img className="workshop-cover" src={work.cover} alt="" loading={featured ? 'eager' : 'lazy'} />}
         <div className="workshop-card-copy">
-          <span className="workshop-type">{t(`workshop.${work.type}`)}</span>
-          <h2 lang={title.lang}>{title.text}</h2>
+          {!isPoster && <span className="workshop-type">{t(`workshop.${work.type}`)}</span>}
+          <Heading lang={title.lang}>{title.text}</Heading>
           {description.text && <p lang={description.lang}>{description.text}</p>}
         </div>
       </Link>
@@ -73,6 +75,10 @@ function PdfPreview({ work, title, t }) {
 
 function WorkContent({ work, language, t }) {
   switch (work.type) {
+    case 'poster': {
+      const alt = localized(work.alt, language);
+      return <img className="workshop-poster-image" src={work.cover} alt={alt.text} lang={alt.lang} />;
+    }
     case 'art':
       return (
         <div className="workshop-gallery">
@@ -152,7 +158,9 @@ export default function Workshop({ works = workshopWorks }) {
     );
   }
 
-  const featured = works[0];
+  const catalog = works.filter((entry) => entry.type !== 'poster');
+  const posters = works.filter((entry) => entry.type === 'poster');
+  const featured = catalog[0];
   const featuredTitle = localized(featured?.title, language);
 
   return (
@@ -163,17 +171,27 @@ export default function Workshop({ works = workshopWorks }) {
           <p className="blog-subtitle">{t('workshop.subtitle')}</p>
         </header>
         {works.length ? (
-          <div className={`workshop-catalog${featured.preview ? ' workshop-catalog-with-preview' : ''}`}>
-            <ul className="workshop-grid">
-              {works.map((entry, index) => (
-                <WorkCard key={entry.slug} work={entry} featured={index === 0} language={language} t={t} />
-              ))}
-            </ul>
-            {featured.preview && (
+          <div className={`workshop-catalog${featured?.preview ? ' workshop-catalog-with-preview' : ''}`}>
+            {catalog.length > 0 && (
+              <ul className="workshop-grid">
+                {catalog.map((entry, index) => (
+                  <WorkCard key={entry.slug} work={entry} featured={index === 0} language={language} t={t} />
+                ))}
+              </ul>
+            )}
+            {featured?.preview && (
               <figure className="workshop-panel workshop-featured-preview">
                 <figcaption className="workshop-preview-caption" lang={featuredTitle.lang}>{featuredTitle.text}</figcaption>
                 <PageImage work={featured} label={t('workshop.firstPage')} />
               </figure>
+            )}
+            {posters.length > 0 && (
+              <section className="workshop-posters" aria-labelledby="workshop-posters-title">
+                <h2 id="workshop-posters-title">{t('workshop.projectPreviews')}</h2>
+                <ul className="workshop-poster-grid">
+                  {posters.map((entry) => <WorkCard key={entry.slug} work={entry} language={language} t={t} />)}
+                </ul>
+              </section>
             )}
           </div>
         ) : (

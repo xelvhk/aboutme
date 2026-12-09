@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { Route, Routes } from 'react-router-dom';
 import { LanguageProvider } from '../data/translations';
+import workshopWorks from '../data/workshop';
 import Workshop from './workshop';
 
 const works = [
@@ -64,6 +65,21 @@ test('shows the first page of the featured play on the Workshop landing page', (
   const catalog = render('/workshop', [works[4], ...works.slice(0, 4)]);
   expect(catalog.querySelector('.workshop-featured-preview img').getAttribute('src')).toBe('/pdf-play.webp');
   expect(catalog.querySelectorAll('iframe')).toHaveLength(0);
+});
+
+test('shows project posters on the landing page and opens each poster in its own window', () => {
+  localStorage.setItem('portfolio-language', 'ru');
+  const catalog = render('/workshop', workshopWorks);
+  const posters = catalog.querySelector('.workshop-posters');
+  expect(posters.querySelector('h2').textContent).toBe('Превью проектов');
+  for (const [slug, title] of [['postman-ketchup', 'Почтальон Кетчуп'], ['masha-come-out', 'Маша, выходи!']]) {
+    const card = posters.querySelector(`a[href="/workshop/${slug}"]`);
+    expect(card.querySelector('h3').textContent).toBe(title);
+    const detail = render(`/workshop/${slug}`, workshopWorks);
+    const poster = detail.querySelector('.workshop-poster-image');
+    expect(poster.getAttribute('src')).toBe(card.querySelector('img').getAttribute('src'));
+    expect(poster.alt).not.toBe('');
+  }
 });
 
 test('opens a gallery, a captioned film, and a text with the appropriate templates', () => {

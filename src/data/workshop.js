@@ -3,7 +3,7 @@
 // Description and cover are optional. Localized text fields can use one language.
 // For paths under public/, use `${process.env.PUBLIC_URL}/workshop/<file>`.
 //
-// play / text: content: { ru: '## Действие первое\n\n…' }, optional pdf URL.
+// play / text: content: { ru: '## Действие первое\n\n…' }, optional pdf URL and preview (first page, A4).
 // art: images: [{ src, alt: { ru: '…' }, caption: { ru: '…' }, width, height }].
 // video: video (direct media URL) or videoLink (watch page), optional captions:
 // [{ src: '<WebVTT URL>', language: 'ru', label: 'Русский' }].
@@ -14,6 +14,7 @@ const workshopWorks = [
     title: { ru: 'Вердикт', en: 'Verdict' },
     description: { ru: 'Пьеса в пяти действиях.', en: 'A five-act play in Russian.' },
     pdf: `${process.env.PUBLIC_URL}/workshop/verdict.pdf`,
+    preview: `${process.env.PUBLIC_URL}/workshop/verdict-preview.webp`,
   },
   {
     slug: 'the-other-side-of-death',
@@ -24,6 +25,7 @@ const workshopWorks = [
       en: 'A stage adaptation of a short story by Gabriel García Márquez. One act, six scenes, in Russian.',
     },
     pdf: `${process.env.PUBLIC_URL}/workshop/the-other-side-of-death.pdf`,
+    preview: `${process.env.PUBLIC_URL}/workshop/the-other-side-of-death-preview.webp`,
   },
 ];
 

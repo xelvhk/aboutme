@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { renderMarkdown } from '../components/blog/markdown';
 import { useTranslation } from '../data/translations';
@@ -15,7 +15,7 @@ function WorkCard({ work, featured, language, t }) {
   const description = localized(work.description, language);
 
   return (
-    <li className={featured ? 'workshop-featured' : undefined}>
+    <li>
       <Link to={`/workshop/${work.slug}`} className="workshop-card">
         {work.cover && <img className="workshop-cover" src={work.cover} alt="" loading={featured ? 'eager' : 'lazy'} />}
         <div className="workshop-card-copy">
@@ -25,6 +25,49 @@ function WorkCard({ work, featured, language, t }) {
         </div>
       </Link>
     </li>
+  );
+}
+
+function PageImage({ work, label }) {
+  return <img className="workshop-page-image" src={work.preview} alt={label} width="906" height="1280" />;
+}
+
+const inlinePdfQuery = '(min-width: 760px)';
+
+function PdfPreview({ work, title, t }) {
+  const [inline, setInline] = useState(() => (
+    typeof window !== 'undefined' && Boolean(navigator.pdfViewerEnabled) && window.matchMedia(inlinePdfQuery).matches
+  ));
+
+  useEffect(() => {
+    if (!navigator.pdfViewerEnabled) return;
+    const wide = window.matchMedia(inlinePdfQuery);
+    const update = () => setInline(wide.matches);
+    update();
+    wide.addEventListener('change', update);
+    return () => wide.removeEventListener('change', update);
+  }, []);
+
+  if (inline) {
+    return (
+      <div className="workshop-pdf-preview">
+        <iframe src={work.pdf} title={`${t('workshop.pdfPreview')} — ${title}`} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="workshop-document-links">
+        <a className="workshop-link" href={work.pdf}>{t('workshop.readPdf')}</a>
+        <a className="workshop-link" href={work.pdf} download>{t('workshop.downloadPdf')}</a>
+      </div>
+      {work.preview && (
+        <div className="workshop-pdf-preview">
+          <PageImage work={work} label={`${t('workshop.firstPage')} — ${title}`} />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -63,17 +106,14 @@ function WorkContent({ work, language, t }) {
     case 'play':
     case 'text': {
       const content = localized(work.content, language);
+      if (!content.text) {
+        const title = localized(work.title, language);
+        return work.pdf ? <PdfPreview work={work} title={title.text} t={t} /> : null;
+      }
       return (
         <>
-          {content.text && (
-            <div className="workshop-reader" lang={content.lang} dangerouslySetInnerHTML={{ __html: renderMarkdown(content.text) }} />
-          )}
-          {work.pdf && (
-            <div className="workshop-document-links">
-              {!content.text && <a className="workshop-link" href={work.pdf}>{t('workshop.readPdf')}</a>}
-              <a className="workshop-link" href={work.pdf} download>{t('workshop.downloadPdf')}</a>
-            </div>
-          )}
+          <div className="workshop-reader" lang={content.lang} dangerouslySetInnerHTML={{ __html: renderMarkdown(content.text) }} />
+          {work.pdf && <a className="workshop-link" href={work.pdf} download>{t('workshop.downloadPdf')}</a>}
         </>
       );
     }
@@ -98,33 +138,44 @@ export default function Workshop({ works = workshopWorks }) {
     const title = localized(work?.title, language);
     const description = localized(work?.description, language);
     return (
-      <article className="workshop workshop-detail">
-        <div className="workshop-inner">
-          <Link className="workshop-link" to="/workshop">{t('workshop.back')}</Link>
+      <article className="section workshop workshop-detail">
+        <div className="container workshop-inner">
+          <Link className="workshop-link workshop-back" to="/workshop">{t('workshop.back')}</Link>
           <header className="workshop-heading">
             {work && <p className="workshop-type">{t(`workshop.${work.type}`)}</p>}
-            <h1 ref={heading} tabIndex={-1} lang={title.lang}>{title.text || t('workshop.missing')}</h1>
-            {description.text && <p lang={description.lang}>{description.text}</p>}
+            <h1 className="title-1" ref={heading} tabIndex={-1} lang={title.lang}>{title.text || t('workshop.missing')}</h1>
+            {description.text && <p className="blog-subtitle" lang={description.lang}>{description.text}</p>}
           </header>
-          {work && <WorkContent work={work} language={language} t={t} />}
+          {work && <div className="workshop-panel"><WorkContent work={work} language={language} t={t} /></div>}
         </div>
       </article>
     );
   }
 
+  const featured = works[0];
+  const featuredTitle = localized(featured?.title, language);
+
   return (
-    <section className="workshop" aria-labelledby="workshop-title">
-      <div className="workshop-inner">
+    <section className="section workshop" aria-labelledby="workshop-title">
+      <div className="container workshop-inner">
         <header className="workshop-heading">
-          <h1 id="workshop-title" ref={heading} tabIndex={-1}>{t('nav.workshop')}</h1>
-          <p>{t('workshop.subtitle')}</p>
+          <h1 className="title-1" id="workshop-title" ref={heading} tabIndex={-1}>{t('nav.workshop')}</h1>
+          <p className="blog-subtitle">{t('workshop.subtitle')}</p>
         </header>
         {works.length ? (
-          <ul className="workshop-grid">
-            {works.map((entry, index) => (
-              <WorkCard key={entry.slug} work={entry} featured={index === 0} language={language} t={t} />
-            ))}
-          </ul>
+          <div className={`workshop-catalog${featured.preview ? ' workshop-catalog-with-preview' : ''}`}>
+            <ul className="workshop-grid">
+              {works.map((entry, index) => (
+                <WorkCard key={entry.slug} work={entry} featured={index === 0} language={language} t={t} />
+              ))}
+            </ul>
+            {featured.preview && (
+              <figure className="workshop-panel workshop-featured-preview">
+                <figcaption className="workshop-preview-caption" lang={featuredTitle.lang}>{featuredTitle.text}</figcaption>
+                <PageImage work={featured} label={t('workshop.firstPage')} />
+              </figure>
+            )}
+          </div>
         ) : (
           <p className="workshop-empty">{t('workshop.empty')}</p>
         )}

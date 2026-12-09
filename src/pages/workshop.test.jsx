@@ -9,7 +9,7 @@ const works = [
   { slug: 'art', type: 'art', title: { en: 'Gallery' }, images: [{ src: '/art.webp', alt: { en: 'A blue canvas' } }] },
   { slug: 'film', type: 'video', title: { en: 'Film' }, video: '/film.mp4', captions: [{ src: '/en.vtt', language: 'en', label: 'English' }] },
   { slug: 'essay', type: 'text', title: { en: 'Essay' }, content: { en: 'Essay body' } },
-  { slug: 'pdf-play', type: 'play', title: { ru: 'Пьеса в PDF' }, pdf: '/pdf-play.pdf' },
+  { slug: 'pdf-play', type: 'play', title: { ru: 'Пьеса в PDF' }, pdf: '/pdf-play.pdf', preview: '/pdf-play.webp' },
 ];
 
 function render(path, entries = works) {
@@ -45,15 +45,25 @@ test('opens a play at a direct URL with the original language and a PDF', () => 
   expect(play.querySelector('.workshop-reader').lang).toBe('ru');
   expect(play.querySelector('h2').textContent).toBe('Сцена первая');
   expect(play.querySelector('a[download]').getAttribute('href')).toBe('/play.pdf');
+  expect(play.querySelector('.workshop-pdf-preview')).toBeNull();
 });
 
-test('offers both reading and downloading when a play is published as a PDF', () => {
+test('offers both PDF links alongside the first-page fallback', () => {
   const play = render('/workshop/pdf-play');
+  const preview = play.querySelector('.workshop-pdf-preview img');
+  expect(preview.getAttribute('src')).toBe('/pdf-play.webp');
+  expect(preview.alt).toContain('Пьеса в PDF');
   const links = [...play.querySelectorAll('a[href="/pdf-play.pdf"]')];
   expect(links.map((link) => [link.textContent, link.hasAttribute('download')])).toEqual([
     ['Read PDF', false],
     ['Download PDF', true],
   ]);
+});
+
+test('shows the first page of the featured play on the Workshop landing page', () => {
+  const catalog = render('/workshop', [works[4], ...works.slice(0, 4)]);
+  expect(catalog.querySelector('.workshop-featured-preview img').getAttribute('src')).toBe('/pdf-play.webp');
+  expect(catalog.querySelectorAll('iframe')).toHaveLength(0);
 });
 
 test('opens a gallery, a captioned film, and a text with the appropriate templates', () => {

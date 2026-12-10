@@ -1,4 +1,4 @@
-// Add only works ready for public release. The first entry is featured on the index.
+// Add only works ready for public release, in the order they should appear.
 // Every entry needs a unique URL slug, type, and title: { ru: '…', en: '…' }.
 // Description and cover are optional. Localized text fields can use one language.
 // For paths under public/, use `${process.env.PUBLIC_URL}/workshop/<file>`.

@@ -236,11 +236,8 @@ body.macos-body {
 }
 
 .mac-featured a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
+  display: block;
   color: inherit;
-  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
@@ -250,6 +247,7 @@ body.macos-body {
   margin: 0;
 }
 
+.mac-featured a,
 .mac-plans dt {
   margin-bottom: 0.15rem;
   font-weight: 700;

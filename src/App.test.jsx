@@ -25,9 +25,16 @@ test('opens the portfolio immediately with featured work and one set of section 
       expect(host.querySelectorAll(`a[href="#/${route}"]`)).toHaveLength(1);
     }
 
+    const plans = host.querySelector('section[aria-labelledby="mac-plans-title"]');
+    expect(plans.querySelector('h2').textContent).toBe('Планы');
+    expect(Array.from(plans.querySelectorAll('dt'), term => term.textContent)).toEqual([
+      'Сейчас делаю', 'Фокус недели', 'Идеи',
+    ]);
+
     act(() => host.querySelector('button[aria-label="Switch to English"]').click());
     expect(featured.querySelector('a[href="#/workshop/postman-ketchup"]').textContent).toBe('Postman Ketchup');
     expect(featured.querySelector('a[href="https://xelvhk.github.io/vasya_ai_landing/?lang=en"]')).not.toBeNull();
+    expect(plans.querySelector('h2').textContent).toBe('Plans');
   } finally {
     act(() => root.unmount());
     localStorage.removeItem('portfolio-language');

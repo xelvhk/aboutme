@@ -18,6 +18,19 @@ const quickApps = [
 
 const postmanKetchup = workshopWorks.find(({ slug }) => slug === "postman-ketchup");
 
+const plans = {
+  ru: [
+    ["Сейчас делаю", "Vasya AI и портфолио"],
+    ["Фокус недели", "Мобильный интерфейс и кейсы проектов"],
+    ["Идеи", "AI Studio, автопостинг и мини-демо"],
+  ],
+  en: [
+    ["Now building", "Vasya AI and the portfolio"],
+    ["Focus this week", "Mobile UX and project case studies"],
+    ["Ideas", "AI Studio, automated posting, and mini demos"],
+  ],
+};
+
 const MacDesktop = () => {
   const { t, language, switchLanguage } = useTranslation();
   const experience = t("about.experienceItems");
@@ -151,6 +164,18 @@ const MacDesktop = () => {
                 </a>
               ))}
             </nav>
+
+            <section className="mac-plans" aria-labelledby="mac-plans-title">
+              <h2 id="mac-plans-title">{isRussian ? "Планы" : "Plans"}</h2>
+              <dl>
+                {plans[language].map(([label, description]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           </section>
 
           <section className="mac-widgets" aria-label="About widgets">

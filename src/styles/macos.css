@@ -170,7 +170,6 @@ body.macos-body {
   max-width: 100%;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto;
   align-content: start;
   gap: 0.8rem;
 }
@@ -222,7 +221,8 @@ body.macos-body {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-.mac-featured {
+.mac-featured,
+.mac-plans {
   padding: 1rem 1.2rem;
   border-radius: 14px;
   background: rgba(9, 17, 31, 0.74);
@@ -230,7 +230,8 @@ body.macos-body {
   color: #fff;
 }
 
-.mac-featured h2 {
+.mac-featured h2,
+.mac-plans h2 {
   margin: 0 0 0.65rem;
   font-size: 1rem;
 }
@@ -258,6 +259,18 @@ body.macos-body {
 
 .mac-featured p {
   margin: 0 0 0.75rem;
+  color: #e2e8f0;
+}
+
+.mac-plans dl {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.mac-plans dd {
+  margin: 0;
   color: #e2e8f0;
 }
 
@@ -515,11 +528,12 @@ body.macos-body {
     min-width: 0;
     width: min(100%, 760px);
     max-width: calc(100vw - 1.7rem);
-    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     margin: 0 auto;
-    grid-template-columns: 1fr;
-    overflow: auto;
     overflow-x: hidden;
+    overflow-y: auto;
     scrollbar-width: none;
   }
 
@@ -527,23 +541,21 @@ body.macos-body {
     display: none;
   }
 
+  .mac-left-column,
+  .mac-widgets {
+    flex-shrink: 0;
+  }
+
   .mac-left-column {
     width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
   }
 
   .mac-widgets {
     min-width: 0;
     width: min(100%, 680px);
-    max-width: 100%;
-    grid-template-columns: 1fr;
-    justify-self: center;
-    scrollbar-width: none;
-  }
-
-  .mac-widgets::-webkit-scrollbar {
-    display: none;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
   }
 
   .mac-widget {
@@ -584,12 +596,6 @@ body.macos-body {
   .mac-desktop-layout {
     width: min(100%, 360px);
     max-width: calc(100vw - 1.7rem);
-  }
-
-  .mac-widgets {
-    width: 100%;
-    max-width: 100%;
-    justify-self: stretch;
   }
 
   .mac-desktop-icons {

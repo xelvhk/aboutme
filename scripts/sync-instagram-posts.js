@@ -6,19 +6,48 @@ const feedPath = resolve(__dirname, '../src/data/aiStudioInstagram.json');
 const api = 'https://graph.facebook.com/v27.0/';
 const postLimit = 6;
 
-async function request(path, params, token, fetchGraph) {
+const transportCodes = new Set([
+  'ENOTFOUND', 'EAI_AGAIN', 'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT',
+]);
+
+function requestError(stage, details) {
+  return new Error(`Instagram API request failed (stage=${stage}, ${details.join(', ')}).`);
+}
+
+async function request(stage, path, params, token, fetchGraph) {
   const url = new URL(path, api);
   url.search = new URLSearchParams({ ...params, access_token: token });
+  const signal = AbortSignal.timeout(15_000);
+  let response;
   try {
-    const response = await fetchGraph(url, {
-      redirect: 'error',
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!response.ok) throw new Error();
-    return await response.json();
-  } catch {
-    throw new Error('Instagram API request failed. Check the token and try again.');
+    response = await fetchGraph(url, { redirect: 'error', signal });
+  } catch (error) {
+    const details = [signal.aborted ? 'kind=timeout' : 'kind=transport'];
+    const code = error?.cause?.code;
+    if (transportCodes.has(code)) details.push(`network_code=${code}`);
+    throw requestError(stage, details);
   }
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    const details = [`http=${response.status}`];
+    if (signal.aborted) details.push('kind=timeout');
+    else if (response.ok) details.push('kind=invalid_json');
+    throw requestError(stage, details);
+  }
+
+  if (!response.ok || payload?.error) {
+    const details = [`http=${response.status}`];
+    // Log only numeric fields. The response message can contain the request URL.
+    const { code, error_subcode: subcode } = payload?.error ?? {};
+    if (Number.isSafeInteger(code)) details.push(`meta_code=${code}`);
+    if (Number.isSafeInteger(subcode)) details.push(`meta_subcode=${subcode}`);
+    throw requestError(stage, details);
+  }
+
+  return payload;
 }
 
 function readProfileTokens(profiles, env) {
@@ -40,12 +69,12 @@ async function syncProfiles(profiles, env, fetchGraph = fetch) {
     const token = tokens[username];
 
     try {
-      const accounts = await request('me/assigned_instagram_accounts', { fields: 'id,username' }, token, fetchGraph);
+      const accounts = await request('accounts', 'me/assigned_instagram_accounts', { fields: 'id,username' }, token, fetchGraph);
       if (!Array.isArray(accounts?.data)) throw new Error('Meta returned an invalid list of assigned Instagram accounts.');
       const profile = accounts.data.find((account) => account?.username?.toLowerCase() === username);
       if (!profile || !/^\d+$/.test(profile.id)) throw new Error('Token has no access to this profile.');
 
-      const media = await request(`${profile.id}/media`, {
+      const media = await request('media', `${profile.id}/media`, {
         fields: 'permalink,timestamp',
         limit: '25',
       }, token, fetchGraph);

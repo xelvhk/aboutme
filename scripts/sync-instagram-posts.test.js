@@ -49,8 +49,45 @@ test('fails closed without leaking token values from transport errors', async ()
   const token = 'sensitive-example';
   const fetchGraph = async (url) => { throw new Error(url.href); };
   await assert.rejects(syncProfiles({ jagnawilga: null }, { INSTAGRAM_TOKEN_JAGNAWILGA: token }, fetchGraph), ({ message }) => (
-    message.includes('Instagram API request failed') && !message.includes(token)
+    message === 'Could not sync @jagnawilga. Instagram API request failed (stage=accounts, kind=transport).'
   ));
+});
+
+test('reports only numeric Meta diagnostics when fetching media fails', async () => {
+  const token = 'sensitive-example';
+  const fetchGraph = async (url) => {
+    if (url.pathname.endsWith('/assigned_instagram_accounts')) {
+      return response({ data: [{ username: 'jagnawilga', id: '123' }] });
+    }
+    return {
+      ok: false,
+      status: 400,
+      json: async () => ({
+        error: {
+          code: 190,
+          error_subcode: 463,
+          type: token,
+          message: url.href,
+          fbtrace_id: token,
+        },
+      }),
+    };
+  };
+
+  await assert.rejects(syncProfiles({ jagnawilga: null }, { INSTAGRAM_TOKEN_JAGNAWILGA: token }, fetchGraph), {
+    message: 'Could not sync @jagnawilga. Instagram API request failed (stage=media, http=400, meta_code=190, meta_subcode=463).',
+  });
+});
+
+test('keeps the HTTP status when an error body cannot be parsed', async () => {
+  const fetchGraph = async () => ({
+    ok: false,
+    status: 502,
+    json: async () => { throw new Error('raw response'); },
+  });
+  await assert.rejects(syncProfiles({ jagnawilga: null }, { INSTAGRAM_TOKEN_JAGNAWILGA: 'example' }, fetchGraph), {
+    message: 'Could not sync @jagnawilga. Instagram API request failed (stage=accounts, http=502).',
+  });
 });
 
 test('requires a separate secret for each automatic profile before making any requests', async () => {

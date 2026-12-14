@@ -14,15 +14,20 @@ test('opens the portfolio immediately with featured work and one set of section 
     act(() => root.render(<App />));
 
     expect(host.querySelector('.mac-boot-screen')).toBeNull();
-    expect(host.querySelector('a[href="#/case-studies/onboardica"]').textContent).toContain('Onboardica');
-    expect(host.querySelector('a[href="#/workshop/verdict"]').textContent).toContain('Вердикт');
+    const featured = host.querySelector('.mac-featured');
+    expect(Array.from(featured.querySelectorAll('a'), link => link.textContent)).toEqual([
+      'Почтальон Кетчуп', 'Vasya AI',
+    ]);
+    expect(featured.querySelector('a[href="#/workshop/postman-ketchup"]')).not.toBeNull();
+    expect(featured.querySelector('a[href="https://xelvhk.github.io/vasya_ai_landing/?lang=ru"]')).not.toBeNull();
 
     for (const route of ['projects', 'ai-studio', 'workshop', 'blog']) {
       expect(host.querySelectorAll(`a[href="#/${route}"]`)).toHaveLength(1);
     }
 
     act(() => host.querySelector('button[aria-label="Switch to English"]').click());
-    expect(host.querySelector('a[href="#/workshop/verdict"]').textContent).toContain('Verdict');
+    expect(featured.querySelector('a[href="#/workshop/postman-ketchup"]').textContent).toBe('Postman Ketchup');
+    expect(featured.querySelector('a[href="https://xelvhk.github.io/vasya_ai_landing/?lang=en"]')).not.toBeNull();
   } finally {
     act(() => root.unmount());
     localStorage.removeItem('portfolio-language');

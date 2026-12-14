@@ -16,7 +16,7 @@ const quickApps = [
   { label: "Email", href: "mailto:khlex93@gmail.com", emoji: "✉️" },
 ];
 
-const verdict = workshopWorks.find(({ slug }) => slug === "verdict");
+const postmanKetchup = workshopWorks.find(({ slug }) => slug === "postman-ketchup");
 
 const MacDesktop = () => {
   const { t, language, switchLanguage } = useTranslation();
@@ -113,16 +113,16 @@ const MacDesktop = () => {
             <section className="mac-featured" aria-labelledby="mac-featured-title">
               <h2 id="mac-featured-title">{isRussian ? "Избранные работы" : "Selected work"}</h2>
               <ul>
-                <li>
-                  <Link to="/case-studies/onboardica">Onboardica</Link>
-                  <p>{isRussian ? "Платформа адаптации сотрудников" : "Employee onboarding platform"}</p>
-                </li>
-                {verdict && (
+                {postmanKetchup && (
                   <li>
-                    <Link to={`/workshop/${verdict.slug}`}>{verdict.title[language]}</Link>
-                    <p>{verdict.description[language]}</p>
+                    <Link to={`/workshop/${postmanKetchup.slug}`}>{postmanKetchup.title[language]}</Link>
+                    <p>{isRussian ? "Постер к анимационному фильму" : "Animated film poster"}</p>
                   </li>
                 )}
+                <li>
+                  <a href={`https://xelvhk.github.io/vasya_ai_landing/?lang=${language}`}>Vasya AI</a>
+                  <p>{isRussian ? "Локальный голосовой помощник" : "Local voice assistant"}</p>
+                </li>
               </ul>
             </section>
 

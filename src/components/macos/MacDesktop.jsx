@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "../../data/translations";
 import workshopWorks from "../../data/workshop";
+import DesktopNote from "./DesktopNote";
 
 const apps = [
   { labelKey: "nav.projects", to: "/projects", emoji: "🧩" },
@@ -18,18 +19,23 @@ const quickApps = [
 
 const postmanKetchup = workshopWorks.find(({ slug }) => slug === "postman-ketchup");
 
-const plans = {
-  ru: [
-    ["Сейчас делаю", "Vasya AI и портфолио"],
-    ["Фокус недели", "Мобильный интерфейс и кейсы проектов"],
-    ["Идеи", "AI Studio, автопостинг и мини-демо"],
-  ],
-  en: [
-    ["Now building", "Vasya AI and the portfolio"],
-    ["Focus this week", "Mobile UX and project case studies"],
-    ["Ideas", "AI Studio, automated posting, and mini demos"],
-  ],
-};
+const plans = [
+  {
+    id: "building",
+    ru: ["Сейчас делаю", "Vasya AI и портфолио"],
+    en: ["Now building", "Vasya AI and the portfolio"],
+  },
+  {
+    id: "focus",
+    ru: ["Фокус недели", "Мобильный интерфейс и кейсы проектов"],
+    en: ["Focus this week", "Mobile UX and project case studies"],
+  },
+  {
+    id: "ideas",
+    ru: ["Идеи", "AI Studio, автопостинг и мини-демо"],
+    en: ["Ideas", "AI Studio, automated posting, and mini demos"],
+  },
+];
 
 const MacDesktop = () => {
   const { t, language, switchLanguage } = useTranslation();
@@ -127,15 +133,15 @@ const MacDesktop = () => {
               <h2 className="mac-widget-title" id="mac-featured-title">{isRussian ? "Избранные работы" : "Selected work"}</h2>
               <ul className="mac-board-items">
                 {postmanKetchup && (
-                  <li>
+                  <DesktopNote id="postman-ketchup" label={postmanKetchup.title[language]} isRussian={isRussian}>
                     <Link to={`/workshop/${postmanKetchup.slug}`}>{postmanKetchup.title[language]}</Link>
                     <p className="mac-widget-text">{isRussian ? "Постер к анимационному фильму" : "Animated film poster"}</p>
-                  </li>
+                  </DesktopNote>
                 )}
-                <li>
+                <DesktopNote id="vasya" label="Vasya AI" isRussian={isRussian}>
                   <a href={`https://xelvhk.github.io/vasya_ai_landing/?lang=${language}`}>Vasya AI</a>
                   <p className="mac-widget-text">{isRussian ? "Локальный голосовой помощник" : "Local voice assistant"}</p>
-                </li>
+                </DesktopNote>
               </ul>
             </section>
 
@@ -167,14 +173,19 @@ const MacDesktop = () => {
 
             <section className="mac-widget mac-plans" aria-labelledby="mac-plans-title">
               <h2 className="mac-widget-title" id="mac-plans-title">{isRussian ? "Планы" : "Plans"}</h2>
-              <dl className="mac-board-items">
-                {plans[language].map(([label, description]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd className="mac-widget-text">{description}</dd>
-                  </div>
-                ))}
-              </dl>
+              <ul className="mac-board-items">
+                {plans.map((plan) => {
+                  const [label, description] = plan[language];
+                  return (
+                    <DesktopNote key={plan.id} id={plan.id} label={label} isRussian={isRussian}>
+                      <dl>
+                        <dt>{label}</dt>
+                        <dd className="mac-widget-text">{description}</dd>
+                      </dl>
+                    </DesktopNote>
+                  );
+                })}
+              </ul>
             </section>
           </section>
 

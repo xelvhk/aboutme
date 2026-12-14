@@ -227,7 +227,12 @@ body.macos-body {
   list-style: none;
   margin: 0;
   padding: 0;
+  position: relative;
   font-size: 0.82rem;
+}
+
+.mac-note-handle {
+  display: none;
 }
 
 .mac-featured a {
@@ -240,8 +245,14 @@ body.macos-body {
   text-underline-offset: 0.18em;
 }
 
+.mac-board-items dl,
 .mac-board-items dd {
   margin: 0;
+}
+
+.mac-plans dt {
+  margin-bottom: 0.15rem;
+  font-weight: 700;
 }
 
 .mac-dock {
@@ -543,21 +554,55 @@ body.macos-body {
   .mac-board-items {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     align-items: start;
-    padding: 0.72rem;
+    padding: 0.72rem 0.72rem 1.8rem;
     border-radius: 12px;
+    isolation: isolate;
     background:
       radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08), transparent 40%),
       rgba(255, 255, 255, 0.04);
     border: 1px dashed rgba(255, 255, 255, 0.28);
   }
 
-  .mac-board-items > * {
-    padding: 0.65rem;
+  .mac-board-note {
+    position: relative;
+    transform: translate(var(--note-x, 0px), var(--note-y, 0px));
+    padding: 0.65rem 2rem 0.65rem 0.65rem;
     border-radius: 12px;
     background: rgba(255, 246, 176, 0.9);
     border: 1px solid rgba(128, 104, 43, 0.24);
     color: #2a2718;
     box-shadow: 0 9px 18px rgba(0, 0, 0, 0.24);
+  }
+
+  .mac-board-note:is(:focus-within, .is-moving) {
+    z-index: 1;
+  }
+
+  .mac-note-handle {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #594920;
+    font: 1.05rem/1 system-ui, sans-serif;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .mac-note-handle:focus-visible {
+    outline: 2px solid currentColor;
+    border-radius: 4px;
+  }
+
+  .mac-board-note.is-moving .mac-note-handle {
+    cursor: grabbing;
   }
 
   .mac-board-items .mac-widget-text {

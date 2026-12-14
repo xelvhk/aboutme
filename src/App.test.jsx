@@ -33,6 +33,10 @@ test('opens the portfolio immediately with featured work, plans, and the dock', 
       'Сейчас делаю', 'Фокус недели', 'Идеи',
     ]);
 
+    const handle = plans.querySelector('button[aria-label="Переместить: Сейчас делаю"]');
+    expect(handle).not.toBeNull();
+    expect(handle.closest('li').querySelector('dt').textContent).toBe('Сейчас делаю');
+
     act(() => host.querySelector('button[aria-label="Switch to English"]').click());
     expect(featured.querySelector('a[href="#/workshop/postman-ketchup"]').textContent).toBe('Postman Ketchup');
     expect(featured.querySelector('a[href="https://xelvhk.github.io/vasya_ai_landing/?lang=en"]')).not.toBeNull();

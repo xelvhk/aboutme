@@ -123,18 +123,18 @@ const MacDesktop = () => {
       <main className="mac-desktop">
         <section className="mac-desktop-layout">
           <section className="mac-left-column">
-            <section className="mac-featured" aria-labelledby="mac-featured-title">
-              <h2 id="mac-featured-title">{isRussian ? "Избранные работы" : "Selected work"}</h2>
-              <ul>
+            <section className="mac-widget mac-featured" aria-labelledby="mac-featured-title">
+              <h2 className="mac-widget-title" id="mac-featured-title">{isRussian ? "Избранные работы" : "Selected work"}</h2>
+              <ul className="mac-board-items">
                 {postmanKetchup && (
                   <li>
                     <Link to={`/workshop/${postmanKetchup.slug}`}>{postmanKetchup.title[language]}</Link>
-                    <p>{isRussian ? "Постер к анимационному фильму" : "Animated film poster"}</p>
+                    <p className="mac-widget-text">{isRussian ? "Постер к анимационному фильму" : "Animated film poster"}</p>
                   </li>
                 )}
                 <li>
                   <a href={`https://xelvhk.github.io/vasya_ai_landing/?lang=${language}`}>Vasya AI</a>
-                  <p>{isRussian ? "Локальный голосовой помощник" : "Local voice assistant"}</p>
+                  <p className="mac-widget-text">{isRussian ? "Локальный голосовой помощник" : "Local voice assistant"}</p>
                 </li>
               </ul>
             </section>
@@ -165,13 +165,13 @@ const MacDesktop = () => {
               ))}
             </nav>
 
-            <section className="mac-plans" aria-labelledby="mac-plans-title">
-              <h2 id="mac-plans-title">{isRussian ? "Планы" : "Plans"}</h2>
-              <dl>
+            <section className="mac-widget mac-plans" aria-labelledby="mac-plans-title">
+              <h2 className="mac-widget-title" id="mac-plans-title">{isRussian ? "Планы" : "Plans"}</h2>
+              <dl className="mac-board-items">
                 {plans[language].map(([label, description]) => (
                   <div key={label}>
                     <dt>{label}</dt>
-                    <dd>{description}</dd>
+                    <dd className="mac-widget-text">{description}</dd>
                   </div>
                 ))}
               </dl>
@@ -206,6 +206,17 @@ const MacDesktop = () => {
           </section>
         </section>
 
+        <nav className="mac-dock" aria-label={isRussian ? "Док" : "Dock"}>
+          {apps.map((app) => {
+            const label = t(app.labelKey);
+            return (
+              <NavLink key={app.to} to={app.to} className="mac-dock-item" aria-label={label}>
+                <span className="mac-dock-tooltip" aria-hidden="true">{label}</span>
+                <span aria-hidden="true">{app.emoji}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
       </main>
     </div>
   );

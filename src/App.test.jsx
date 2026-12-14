@@ -4,7 +4,7 @@ import App from './App';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
-test('opens the portfolio immediately with featured work and one set of section links', () => {
+test('opens the portfolio immediately with featured work, plans, and the dock', () => {
   const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
   const host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
@@ -21,9 +21,11 @@ test('opens the portfolio immediately with featured work and one set of section 
     expect(featured.querySelector('a[href="#/workshop/postman-ketchup"]')).not.toBeNull();
     expect(featured.querySelector('a[href="https://xelvhk.github.io/vasya_ai_landing/?lang=ru"]')).not.toBeNull();
 
-    for (const route of ['projects', 'ai-studio', 'workshop', 'blog']) {
-      expect(host.querySelectorAll(`a[href="#/${route}"]`)).toHaveLength(1);
-    }
+    const dock = host.querySelector('nav[aria-label="Док"]');
+    expect(dock).not.toBeNull();
+    expect(Array.from(dock.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
+      '#/projects', '#/ai-studio', '#/workshop', '#/blog',
+    ]);
 
     const plans = host.querySelector('section[aria-labelledby="mac-plans-title"]');
     expect(plans.querySelector('h2').textContent).toBe('Планы');
@@ -35,6 +37,8 @@ test('opens the portfolio immediately with featured work and one set of section 
     expect(featured.querySelector('a[href="#/workshop/postman-ketchup"]').textContent).toBe('Postman Ketchup');
     expect(featured.querySelector('a[href="https://xelvhk.github.io/vasya_ai_landing/?lang=en"]')).not.toBeNull();
     expect(plans.querySelector('h2').textContent).toBe('Plans');
+    expect(dock.getAttribute('aria-label')).toBe('Dock');
+    expect(dock.querySelector('a[href="#/workshop"]').getAttribute('aria-label')).toBe('Workshop');
   } finally {
     act(() => root.unmount());
     localStorage.removeItem('portfolio-language');

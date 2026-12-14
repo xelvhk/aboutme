@@ -146,12 +146,12 @@ body.macos-body {
   display: flex;
   position: relative;
   flex-direction: column;
-  justify-content: space-between;
   padding: 1.5rem;
   gap: 1rem;
 }
 
 .mac-desktop-layout {
+  flex: 1;
   min-width: 0;
   width: 100%;
   max-width: 100%;
@@ -221,29 +221,13 @@ body.macos-body {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-.mac-featured,
-.mac-plans {
-  padding: 1rem 1.2rem;
-  border-radius: 14px;
-  background: rgba(9, 17, 31, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
-}
-
-.mac-featured h2,
-.mac-plans h2 {
-  margin: 0 0 0.65rem;
-  font-size: 1rem;
-}
-
-.mac-featured ul {
+.mac-board-items {
+  display: grid;
+  gap: 0.6rem;
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.mac-featured li + li {
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.82rem;
 }
 
 .mac-featured a {
@@ -251,27 +235,73 @@ body.macos-body {
   align-items: center;
   min-height: 44px;
   color: inherit;
-  font-size: 1.15rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
-.mac-featured p {
-  margin: 0 0 0.75rem;
-  color: #e2e8f0;
+.mac-board-items dd {
+  margin: 0;
 }
 
-.mac-plans dl {
+.mac-dock {
+  align-self: center;
+  flex: none;
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(12px);
+  position: relative;
+  z-index: 5;
+}
+
+.astra-mode .mac-dock {
+  border-color: rgba(127, 255, 179, 0.42);
+}
+
+.mac-dock-item {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
   display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  font-size: 0.86rem;
+  place-items: center;
+  font-size: 1.6rem;
+  text-decoration: none;
+  position: relative;
 }
 
-.mac-plans dd {
-  margin: 0;
-  color: #e2e8f0;
+.mac-dock-item:hover,
+.mac-dock-item:focus-visible {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.mac-dock-item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.mac-dock-tooltip {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.65rem);
+  transform: translateX(-50%);
+  padding: 0.34rem 0.62rem;
+  border-radius: 999px;
+  background: #142438;
+  color: #fff;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mac-dock-item:hover .mac-dock-tooltip,
+.mac-dock-item:focus-visible .mac-dock-tooltip {
+  display: block;
 }
 
 .mac-window-stage {
@@ -497,6 +527,45 @@ body.macos-body {
   to { transform: rotate(360deg); }
 }
 
+@media (min-width: 901px) {
+  .mac-widget:is(.mac-featured, .mac-plans) {
+    padding: 0.72rem;
+    background: rgba(9, 17, 31, 0.36);
+    backdrop-filter: blur(8px);
+  }
+
+  :is(.mac-featured, .mac-plans) .mac-widget-title {
+    margin: 0 0 0.45rem;
+    color: rgba(236, 247, 255, 0.9);
+    font-size: 0.84rem;
+  }
+
+  .mac-board-items {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    align-items: start;
+    padding: 0.72rem;
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08), transparent 40%),
+      rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(255, 255, 255, 0.28);
+  }
+
+  .mac-board-items > * {
+    padding: 0.65rem;
+    border-radius: 12px;
+    background: rgba(255, 246, 176, 0.9);
+    border: 1px solid rgba(128, 104, 43, 0.24);
+    color: #2a2718;
+    box-shadow: 0 9px 18px rgba(0, 0, 0, 0.24);
+  }
+
+  .mac-board-items .mac-widget-text {
+    font-size: 0.75rem;
+    line-height: 1.32;
+  }
+}
+
 @media (max-width: 900px) {
   .mac-topbar {
     grid-template-columns: auto 1fr auto;
@@ -584,11 +653,24 @@ body.macos-body {
     height: 64px;
   }
 
+  .mac-desktop {
+    padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .mac-dock {
+    gap: 0.45rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .mac-dock-item {
+    width: 46px;
+    height: 46px;
+  }
 }
 
 @media (max-width: 600px) {
   .mac-desktop {
-    padding: 0.85rem;
+    padding: 0.85rem 0.85rem max(0.85rem, env(safe-area-inset-bottom, 0px));
     gap: 0.6rem;
     overflow-x: hidden;
   }

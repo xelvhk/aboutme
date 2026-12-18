@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
@@ -8,13 +8,41 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Alex Khvedchenia portfolio" />
+    <meta name="description" content="Портфолио xelvhk. Алексей Хведченя (Aleksei Khvedchenia) — веб-разработка на React и Python, локальные AI-ассистенты, пьесы и визуальные работы." />
+    <link rel="canonical" href="https://xelvhk.github.io/aboutme/" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <title>Alex Khvedchenia portfolio</title>
+    <title>xelvhk — разработка, AI и творческие проекты</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://xelvhk.github.io/aboutme/",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://xelvhk.github.io/aboutme/#person",
+          "name": "Алексей Хведченя",
+          "alternateName": ["Aleksei Khvedchenia", "Alex Khvedchenia", "xelvhk"],
+          "url": "https://xelvhk.github.io/aboutme/",
+          "sameAs": ["https://github.com/xelvhk"]
+        }
+      }
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <main class="mac-shell mac-desktop">
+        <div class="mac-widget">
+          <h1 class="mac-widget-title">xelvhk</h1>
+          <p>Портфолио веб-разработки, локальных AI-ассистентов и автоматизации. В «Мастерской» собраны пьесы и визуальные работы.</p>
+          <p><a href="#/projects">Проекты разработки</a> · <a href="#/workshop">Мастерская</a> · <a href="https://github.com/xelvhk">xelvhk на GitHub</a></p>
+          <h2 class="mac-widget-title">Обо мне</h2>
+          <p>Алексей Хведченя · <span lang="en">Aleksei Khvedchenia</span></p>
+          <h2 class="mac-widget-title">Работы из «Мастерской»</h2>
+          <ul id="portfolio-workshop-links"></ul>
+          <noscript><p>Для интерактивного просмотра портфолио включите JavaScript.</p></noscript>
+        </div>
+      </main>
+    </div>
   </body>
 </html>

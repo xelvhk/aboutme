@@ -136,6 +136,14 @@ export default function Workshop({ works = workshopWorks }) {
   const { slug } = useParams();
   const heading = useRef(null);
   const work = slug && works.find((entry) => entry.slug === slug);
+  const title = localized(work?.title, language);
+  const description = localized(work?.description, language);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = title.text ? `${title.text} | xelvhk` : `${t('nav.workshop')} | xelvhk`;
+    return () => { document.title = previousTitle; };
+  }, [title.text, t]);
 
   useEffect(() => {
     const windowContent = heading.current.closest('.mac-window-content');
@@ -144,8 +152,6 @@ export default function Workshop({ works = workshopWorks }) {
   }, [slug]);
 
   if (slug) {
-    const title = localized(work?.title, language);
-    const description = localized(work?.description, language);
     return (
       <article className="section workshop workshop-detail">
         <div className="container workshop-inner">

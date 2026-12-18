@@ -19,6 +19,7 @@
     "prebuild": "npm run sync:obsidian-posts",
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "postbuild": "node scripts/build-search-pages.js",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build --dotfiles",
     "test": "react-scripts test",

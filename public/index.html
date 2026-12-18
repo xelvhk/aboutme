@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
@@ -8,13 +8,53 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Alex Khvedchenia portfolio" />
+    <meta name="description" content="Алексей Хведченя — разработчик React, Python и AI. Портфолио, избранные проекты, технические статьи и творческие работы." />
+    <link rel="canonical" href="https://xelvhk.github.io/aboutme/" />
+    <link rel="alternate" hreflang="ru" href="https://xelvhk.github.io/aboutme/" />
+    <link rel="alternate" hreflang="en" href="https://xelvhk.github.io/aboutme/en/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Алексей Хведченя — портфолио разработчика" />
+    <meta property="og:description" content="Избранные проекты на React и Python, AI-разработка, технические статьи и творческие работы." />
+    <meta property="og:url" content="https://xelvhk.github.io/aboutme/" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <title>Alex Khvedchenia portfolio</title>
+    <title>Алексей Хведченя — портфолио разработчика</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "@id": "https://xelvhk.github.io/aboutme/",
+        "url": "https://xelvhk.github.io/aboutme/",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://xelvhk.github.io/aboutme/#person",
+          "name": "Алексей Хведченя",
+          "alternateName": ["Aleksei Khvedchenia", "Alex Khvedchenia", "xelvhk"],
+          "url": "https://xelvhk.github.io/aboutme/",
+          "sameAs": ["https://github.com/xelvhk"]
+        }
+      }
+    </script>
+    <style>
+      .portfolio-intro {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+    </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <main class="portfolio-intro">
+        <h1>Алексей Хведченя</h1>
+        <p>Портфолио разработчика React, Python и AI. Здесь собраны избранные проекты, технические статьи и творческие работы.</p>
+        <a href="https://github.com/xelvhk">Проекты на GitHub</a>
+        <p><a href="%PUBLIC_URL%/en/" hreflang="en" lang="en">English portfolio</a></p>
+        <noscript><p>Для интерактивного просмотра портфолио включите JavaScript.</p></noscript>
+      </main>
+    </div>
   </body>
 </html>

@@ -127,6 +127,10 @@ const MacDesktop = () => {
       )}
 
       <main className="mac-desktop">
+        <header className="mac-portfolio-header">
+          <h1 className="mac-portfolio-title">{isRussian ? "Алексей Хведченя" : "Aleksei Khvedchenia"}</h1>
+          <a href={`${process.env.PUBLIC_URL}/en/`} hrefLang="en" lang="en">English portfolio</a>
+        </header>
         <section className="mac-desktop-layout">
           <section className="mac-left-column">
             <section className="mac-widget mac-featured" aria-labelledby="mac-featured-title">

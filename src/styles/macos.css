@@ -150,6 +150,24 @@ body.macos-body {
   gap: 1rem;
 }
 
+.mac-portfolio-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.9rem;
+}
+
+.mac-portfolio-header a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.mac-portfolio-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 600;
+}
+
 .mac-desktop-layout {
   flex: 1;
   min-width: 0;

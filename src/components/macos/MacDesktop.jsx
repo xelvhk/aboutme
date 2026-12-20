@@ -192,6 +192,7 @@ const MacDesktop = () => {
           <section className="mac-widgets" aria-label="About widgets">
             <article className="mac-widget">
               <h3 className="mac-widget-title">{t("about.title")}</h3>
+              <p className="mac-widget-text">{isRussian ? "Меня зовут Алексей Хведченя." : "My name is Aleksei Khvedchenia."}</p>
               <p className="mac-widget-text">{t("about.description")}</p>
             </article>
 
